@@ -34,4 +34,23 @@ describe('FetchUser', () => {
     expect(wrapper.find('[data-testid="error"]').text()).toBe('HTTP 500');
     expect(wrapper.find('[data-testid="user"]').exists()).toBe(false);
   });
+
+  it('loads cached content without body-consumed error', async () => {
+    const responseText = '{"id":"1","name":"Alice"}';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: () => Promise.resolve(responseText),
+      clone: function() { return { text: () => Promise.resolve(responseText) }; },
+      json: () => Promise.resolve({ id: '1', name: 'Alice', profile: null }),
+    }));
+
+    const wrapper = mount(FetchUser, { props: { userId: '1' } });
+    await flushPromises();
+
+    await wrapper.find('[data-testid="load-cached-btn"]').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="cached-content"]').text()).toBe(responseText);
+    expect(wrapper.find('[data-testid="cached-error"]').exists()).toBe(false);
+  });
 });

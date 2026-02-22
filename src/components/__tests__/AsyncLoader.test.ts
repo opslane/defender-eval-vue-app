@@ -26,4 +26,18 @@ describe('AsyncLoader', () => {
     expect(wrapper.find('[data-testid="loading"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="data"]').exists()).toBe(false);
   });
+
+  it('retries with Promise.any and succeeds', async () => {
+    const loadFn = () => Promise.resolve('initial');
+    const wrapper = mount(AsyncLoader, { props: { loadFn } });
+    await flushPromises();
+
+    await wrapper.find('[data-testid="retry-btn"]').trigger('click');
+    // Wait for the Promise.any to resolve (50ms timeout + margin)
+    await new Promise(r => setTimeout(r, 200));
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="retry-result"]').text()).toBe('strategy-1-ok');
+    expect(wrapper.find('[data-testid="retry-error"]').exists()).toBe(false);
+  });
 });
