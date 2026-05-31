@@ -9,6 +9,10 @@ const exportError = ref<string | null>(null);
 
 function exportUserData() {
   try {
+    if (!props.user) {
+      exportError.value = 'User data is not available';
+      return;
+    }
     const payload = {
       name: props.user.profile?.name ?? 'Unknown',
       email: props.user.profile?.email ?? '',
@@ -23,7 +27,7 @@ function exportUserData() {
 </script>
 
 <template>
-  <div class="user-card">
+  <div class="user-card" v-if="user">
     <h2>{{ user.profile?.name ?? 'No profile' }}</h2>
     <p>{{ user.profile?.email ?? '' }}</p>
     <button data-testid="export-btn" @click="exportUserData">Export</button>
