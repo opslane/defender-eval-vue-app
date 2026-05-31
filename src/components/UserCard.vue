@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import type { User } from '../types';
 
-const props = defineProps<{ user: User }>();
+const props = defineProps<{ user: User | null }>();
 
 const exportResult = ref<string | null>(null);
 const exportError = ref<string | null>(null);
@@ -23,7 +23,7 @@ function exportUserData() {
 </script>
 
 <template>
-  <div class="user-card">
+  <div class="user-card" v-if="user">
     <h2>{{ user.profile?.name ?? 'No profile' }}</h2>
     <p>{{ user.profile?.email ?? '' }}</p>
     <button data-testid="export-btn" @click="exportUserData">Export</button>
